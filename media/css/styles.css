@@ -125,11 +125,21 @@
 
 /* small, square: as wide as the open button is high (line-height 1.5 + 2 x 3px padding) */
 .mod_qltodo.toggle-btn.create-btn {
-    background: #198754;
+    --bs-btn-bg: #198754;
+    --bs-btn-hover-bg: #157347;
+    --bs-btn-active-bg: #146c43;
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    background: var(--bs-btn-bg);
+    color: #fff;
     min-width: calc(1.5em + 6px);
     padding: 3px 0;
     line-height: 1.5;
     font-weight: bold;
+}
+
+.mod_qltodo.toggle-btn.create-btn:hover {
+    background: var(--bs-btn-hover-bg);
 }
 
 .mod_qltodo.toggle-btn:hover {

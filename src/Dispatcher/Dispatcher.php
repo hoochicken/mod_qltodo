@@ -142,12 +142,20 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
         return $table->createTableQltodo();
     }
 
+    private static function getMediaFileVersion(string $file): string
+    {
+        $mtime = @filemtime(JPATH_ROOT . '/media/mod_qltodo/' . $file);
+        return $mtime ? substr(md5((string) $mtime), 0, 8) : 'auto';
+    }
+
     private static function loadWebAssets(): void
     {
         /** @var WebAssetManager $wa */
         $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
-        $wa->registerScript('mod_qltodo', 'mod_qltodo/script.js');
-        $wa->registerStyle('mod_qltodo', 'mod_qltodo/styles.css');
+        // version = file modification time, so browsers load changed files at once
+        // (Joomla's global media version only changes on install/update)
+        $wa->registerScript('mod_qltodo', 'mod_qltodo/script.js', ['version' => static::getMediaFileVersion('js/script.js')]);
+        $wa->registerStyle('mod_qltodo', 'mod_qltodo/styles.css', ['version' => static::getMediaFileVersion('css/styles.css')]);
 
         if (!$wa->assetExists('script', 'mod_qltodo')) {
             var_dump('Script "mod_qltodo" NOT exists!');

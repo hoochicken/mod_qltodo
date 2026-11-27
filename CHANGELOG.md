@@ -3,6 +3,14 @@
 All notable changes to mod_qltodo. Versions follow [semver](https://semver.org/);
 the version lives in `mod_qltodo.xml`, `_jupdate/mod_qltodo.xml` and `media/joomla.asset.json`.
 
+## [2.2.2] - 2026-11-27
+
+### Fixed
+- Browsers kept the old cached `script.js`/`styles.css` after an update (the URL only carried Joomla's
+  global media version), so the drawer did not open (old JS looked for the old button id) and the
+  create button was not green. Assets are now versioned by their file modification time.
+- Create button stays green on hover/active (Bootstrap button variables set).
+
 ## [2.2.1] - 2026-11-27
 
 ### Fixed
