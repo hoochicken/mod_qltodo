@@ -71,7 +71,7 @@ $levels = SeverityItem::getLevels();
     </div>
     <input type="hidden" name="<?= QltodoForm::PARAM_TODO_ID ?>" value="<?= (int)$entry->id ?>"/>
     <input type="hidden" name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_SAVE ?>"/>
-    <button type="submit" name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_CLOSE ?>" class="btn btn-secondary"><?= Text::_('MOD_QLTODO_BUTTON_CLOSE') ?></button>
+    <button type="submit" name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_CLOSE ?>" class="btn btn-secondary" formnovalidate><?= Text::_('MOD_QLTODO_BUTTON_CLOSE') ?></button>
     <button type="submit" class="btn btn-secondary"><?= Text::_('MOD_QLTODO_BUTTON_SAVE') ?></button>
     <button type="submit" name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_SAVE_AND_CLOSE ?>"
             class="btn btn-primary"><?= Text::_('MOD_QLTODO_BUTTON_SAVE_AND_CLOSE') ?></button>

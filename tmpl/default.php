@@ -25,6 +25,7 @@ HTMLHelper::_('behavior.core');
 
 $cssClassShowPanel = $displayData->isSidebarVisible() || $displayData->isDisplayTypeForm() ? 'open' : '';
 $cssClassShowButton = $displayData->isSidebarVisible() || $displayData->isDisplayTypeForm() ? 'hide' : '';
+$cssClassShowOverlay = $cssClassShowPanel ? 'show' : '';
 $counterEntries = count($displayData->getQltodoEntries());
 ?>
 <div class="mod_qltodo toggle-bar <?= $cssClassShowButton ?>" id="qltodoToggleBar">
@@ -74,4 +75,4 @@ $counterEntries = count($displayData->getQltodoEntries());
     </<?= $params->getModuleTag() ?>>
 </aside>
 
-<div class="mod_qltodo overlay" id="qltodooverlay"></div>
+<div class="mod_qltodo overlay <?= $cssClassShowOverlay ?>" id="qltodooverlay"></div>

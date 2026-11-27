@@ -3,6 +3,13 @@
 All notable changes to mod_qltodo. Versions follow [semver](https://semver.org/);
 the version lives in `mod_qltodo.xml`, `_jupdate/mod_qltodo.xml` and `media/joomla.asset.json`.
 
+## [2.2.1] - 2026-11-27
+
+### Fixed
+- Drawer could not be closed while the form was shown: the overlay was not active when the page was
+  loaded with the drawer open (click outside did nothing), and the form's "Close" button was blocked
+  by the browser validation of the required title (now `formnovalidate`).
+
 ## [2.2.0] - 2026-11-27
 
 ### Added
