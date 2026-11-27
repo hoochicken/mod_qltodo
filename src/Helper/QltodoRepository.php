@@ -3,6 +3,8 @@
 namespace Hoochicken\Module\Qltodo\Site\Helper;
 
 use DateTimeImmutable;
+use PDO;
+use PDOException;
 use Hoochicken\Dbtable\Database;
 
 class QltodoRepository extends Database
@@ -43,7 +45,15 @@ class QltodoRepository extends Database
 
     public function createTableQltodo(): self
     {
-        $this->createTable(static::getTable(), static::$definition);
+        // one single CREATE (instead of dbtable's createTable() + ALTERs): primary key, auto increment
+        // and indexes are set at once, no table copy needed
+        $definition = static::$definition;
+        $definition[static::COLUMN_ID] = sprintf('`%s` int(20) NOT NULL AUTO_INCREMENT', static::COLUMN_ID);
+        $definition[] = sprintf('PRIMARY KEY (`%s`)', static::COLUMN_ID);
+        foreach (static::INDEXES as $index => $column) {
+            $definition[] = sprintf('KEY `%s` (`%s`)', $index, $column);
+        }
+        $this->getDb()->exec(sprintf('CREATE TABLE `%s` (%s) DEFAULT CHARSET=utf8mb4', static::getTable(), implode(',', $definition)));
         return $this;
     }
 
@@ -52,18 +62,37 @@ class QltodoRepository extends Database
         return $this->tableExists(static::getTable());
     }
 
+    /**
+     * Column types the module expects: column => [information_schema DATA_TYPE, CHARACTER_MAXIMUM_LENGTH or null].
+     * Used to detect and migrate tables created by older versions (everything was varchar(255)).
+     */
+    private const COLUMN_TYPES = [
+        self::COLUMN_DESCRIPTION => ['text', null],
+        self::COLUMN_PAGE_URL => ['varchar', 2048],
+        self::COLUMN_MENU_ITEM_ID => ['int', null],
+        self::COLUMN_STATE => ['tinyint', null],
+        self::COLUMN_WORKFLOW => ['tinyint', null],
+        self::COLUMN_SEVERITY => ['tinyint', null],
+    ];
+
+    /** index name => column */
+    private const INDEXES = [
+        'idx_menu_item_id' => self::COLUMN_MENU_ITEM_ID,
+        'idx_deleted_at' => self::COLUMN_DELETED_AT,
+    ];
+
     private function setDefinition()
     {
         static::$definition = [
             static::COLUMN_ID => sprintf('`%s` int(20) NOT NULL', static::COLUMN_ID),
             static::COLUMN_TITLE => sprintf('`%s` varchar(255) DEFAULT NULL', static::COLUMN_TITLE),
-            static::COLUMN_DESCRIPTION => sprintf('`%s` varchar(255) DEFAULT NULL', static::COLUMN_DESCRIPTION),
-            static::COLUMN_PAGE_URL => sprintf('`%s` varchar(255) DEFAULT NULL', static::COLUMN_PAGE_URL),
+            static::COLUMN_DESCRIPTION => sprintf('`%s` text DEFAULT NULL', static::COLUMN_DESCRIPTION),
+            static::COLUMN_PAGE_URL => sprintf('`%s` varchar(2048) DEFAULT NULL', static::COLUMN_PAGE_URL),
             static::COLUMN_MENU_ITEM_TITLE => sprintf('`%s` varchar(255) DEFAULT NULL', static::COLUMN_MENU_ITEM_TITLE),
-            static::COLUMN_MENU_ITEM_ID => sprintf('`%s` varchar(255) DEFAULT NULL', static::COLUMN_MENU_ITEM_ID),
-            static::COLUMN_STATE => sprintf('`%s` varchar(255) DEFAULT NULL', static::COLUMN_STATE),
-            static::COLUMN_WORKFLOW => sprintf('`%s` varchar(255) DEFAULT NULL', static::COLUMN_WORKFLOW),
-            static::COLUMN_SEVERITY => sprintf('`%s` varchar(255) DEFAULT NULL', static::COLUMN_SEVERITY),
+            static::COLUMN_MENU_ITEM_ID => sprintf('`%s` int(11) DEFAULT NULL', static::COLUMN_MENU_ITEM_ID),
+            static::COLUMN_STATE => sprintf('`%s` tinyint(3) unsigned NOT NULL DEFAULT 1', static::COLUMN_STATE),
+            static::COLUMN_WORKFLOW => sprintf('`%s` tinyint(3) unsigned NOT NULL DEFAULT 1', static::COLUMN_WORKFLOW),
+            static::COLUMN_SEVERITY => sprintf('`%s` tinyint(3) unsigned NOT NULL DEFAULT 1', static::COLUMN_SEVERITY),
             static::COLUMN_CREATED_AT => sprintf('`%s` datetime DEFAULT NULL', static::COLUMN_CREATED_AT),
             static::COLUMN_CREATED_BY => sprintf('`%s` int(20) NULL', static::COLUMN_CREATED_BY),
             static::COLUMN_MODIFIED_AT => sprintf('`%s` datetime DEFAULT NULL', static::COLUMN_MODIFIED_AT),
@@ -73,12 +102,60 @@ class QltodoRepository extends Database
         ];
     }
 
+    /**
+     * Brings an existing table to the current column types and indexes (idempotent, one cheap
+     * information_schema lookup when nothing has to change).
+     */
+    public function migrateTableQltodo(): self
+    {
+        $db = $this->getDb();
+        $table = static::getTable();
+
+        $statement = $db->prepare('SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?');
+        $statement->execute([$this->getDatabase(), $table]);
+        $current = [];
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $current[$row['COLUMN_NAME']] = [strtolower($row['DATA_TYPE']), $row['CHARACTER_MAXIMUM_LENGTH'] === null ? null : (int) $row['CHARACTER_MAXIMUM_LENGTH']];
+        }
+
+        foreach (static::COLUMN_TYPES as $column => $expected) {
+            if (!isset($current[$column]) || $current[$column] === $expected) {
+                continue;
+            }
+            try {
+                // values that cannot be converted would make the MODIFY fail in strict SQL mode
+                if ('tinyint' === $expected[0]) {
+                    $db->exec(sprintf("UPDATE `%s` SET `%s` = '1' WHERE `%s` IS NULL OR `%s` NOT REGEXP '^[0-9]{1,3}$' OR CAST(`%s` AS UNSIGNED) > 255", $table, $column, $column, $column, $column));
+                } elseif ('int' === $expected[0]) {
+                    $db->exec(sprintf("UPDATE `%s` SET `%s` = NULL WHERE `%s` NOT REGEXP '^[0-9]{1,9}$'", $table, $column, $column));
+                }
+                $db->exec(sprintf('ALTER TABLE `%s` MODIFY %s', $table, static::$definition[$column]));
+            } catch (PDOException $e) {
+                // the module keeps working with the old column type; retried on the next request
+            }
+        }
+
+        $statement = $db->prepare('SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?');
+        $statement->execute([$this->getDatabase(), $table]);
+        $indexes = $statement->fetchAll(PDO::FETCH_COLUMN);
+        foreach (static::INDEXES as $index => $column) {
+            if (!in_array($index, $indexes, true)) {
+                try {
+                    $db->exec(sprintf('ALTER TABLE `%s` ADD INDEX `%s` (`%s`)', $table, $index, $column));
+                } catch (PDOException $e) {
+                    // an index is an optimisation only
+                }
+            }
+        }
+        return $this;
+    }
+
     public function getDefinition()
     {
         return static::$definition;
     }
 
-    public function create(string $title = '', string $description = '', string $pageUrl = '', string $menuItemTitle = '', string $menuItemId = '', int $severity = 1, int $state = 1, int $workflow = 1): int
+    public function create(string $title = '', string $description = '', string $pageUrl = '', string $menuItemTitle = '', int $menuItemId = 0, int $severity = 1, int $state = 1, int $workflow = 1): int
     {
         $id = $this->addEntry([
             static::COLUMN_TITLE => $title,

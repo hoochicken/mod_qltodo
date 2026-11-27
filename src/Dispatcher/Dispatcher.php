@@ -137,7 +137,7 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
         $table->setTable($tableName);
         // $table->create('test' . rand(1,1000), 'description');
         if ($table->tableExistsQltodo()) {
-            return $table;
+            return $table->migrateTableQltodo();
         }
         return $table->createTableQltodo();
     }
