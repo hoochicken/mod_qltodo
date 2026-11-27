@@ -11,23 +11,24 @@
     const initialize = () => {
         const sidebar = document.getElementById('qltodosidebar');
         const overlay = document.getElementById('qltodooverlay');
-        const openSidebarBtn = document.getElementById('qltodoopenSidebarBtn');
+        const toggleBar = document.getElementById('qltodoToggleBar');
+        const openSidebarBtn = document.getElementById('qltodoOpenSidebarBtn');
         const closeSidebarBtn = document.getElementById('qltodocloseSidebarBtn');
 
-        if (!sidebar || !overlay || !openSidebarBtn || !closeSidebarBtn) {
+        if (!sidebar || !overlay || !toggleBar || !openSidebarBtn || !closeSidebarBtn) {
             return;
         }
 
         const openSidebar = () => {
             sidebar.classList.add('open');
             overlay.classList.add('show');
-            openSidebarBtn.classList.add('hide');
+            toggleBar.classList.add('hide');
         };
 
         const closeSidebar = () => {
             sidebar.classList.remove('open');
             overlay.classList.remove('show');
-            openSidebarBtn.classList.remove('hide');
+            toggleBar.classList.remove('hide');
             closePanel();
         };
 

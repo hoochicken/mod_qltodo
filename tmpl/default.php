@@ -27,7 +27,15 @@ $cssClassShowPanel = $displayData->isSidebarVisible() || $displayData->isDisplay
 $cssClassShowButton = $displayData->isSidebarVisible() || $displayData->isDisplayTypeForm() ? 'hide' : '';
 $counterEntries = count($displayData->getQltodoEntries());
 ?>
-<button type="button" class="btn btn-primary mod_qltodo toggle-btn <?= $cssClassShowButton ?>" id="qltodoopenSidebarBtn">☰ <?= Text::_('MOD_QLTODO_GUI_OPEN') ?> (<?= $counterEntries ?>)</button>
+<div class="mod_qltodo toggle-bar <?= $cssClassShowButton ?>" id="qltodoToggleBar">
+    <button type="button" class="btn btn-primary mod_qltodo toggle-btn" id="qltodoOpenSidebarBtn">☰ <?= Text::_('MOD_QLTODO_GUI_OPEN') ?> (<?= $counterEntries ?>)</button>
+    <form method="post" action="<?= UrlWizard::getPageUrlCleanedUp() ?>">
+        <button type="submit" name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_CREATE ?>"
+                class="btn btn-success mod_qltodo toggle-btn create-btn" id="qltodoCreateSidebarBtn"
+                title="<?= Text::_('MOD_QLTODO_BUTTON_CREATE') ?>" aria-label="<?= Text::_('MOD_QLTODO_BUTTON_CREATE') ?>">+</button>
+        <?= HTMLHelper::_('form.token') ?>
+    </form>
+</div>
 
 <aside class="mod_qltodo sidebar bg-body shadow <?= $cssClassShowPanel ?>" id="qltodosidebar"
        style="--qltodo-item-border-width: <?= $params->getItemBorderWidth() ?>px; --qltodo-item-border-color: <?= $params->getItemBorderColor() ?>;">

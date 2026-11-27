@@ -3,6 +3,20 @@
 All notable changes to mod_qltodo. Versions follow [semver](https://semver.org/);
 the version lives in `mod_qltodo.xml`, `_jupdate/mod_qltodo.xml` and `media/joomla.asset.json`.
 
+## [2.2.0] - 2026-11-27
+
+### Added
+- Small square "+" button `qltodoCreateSidebarBtn` next to the open button: opens the sidebar
+  directly with the create form. Both buttons sit in the fixed bar `#qltodoToggleBar`, which is hidden
+  while the sidebar is open.
+
+### Changed
+- Button id `qltodoopenSidebarBtn` renamed to `qltodoOpenSidebarBtn` (adjust custom CSS/JS).
+
+### Fixed
+- New todos stored severity 1 regardless of the selection (severity was not passed on create).
+- Saving without a `title`/`description` param threw "Cannot assign null to property" (500).
+
 ## [2.1.0] - 2026-11-27
 
 ### Changed

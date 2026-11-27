@@ -93,11 +93,26 @@
     background: #dde5eb;
 }
 
-.mod_qltodo.toggle-btn {
+.mod_qltodo.toggle-bar {
     position: fixed;
     bottom: 0;
     left: 0;
     z-index: 11000;
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 0;
+}
+
+.mod_qltodo.toggle-bar.hide {display: none;}
+
+.mod_qltodo.toggle-bar form {
+    display: flex;
+    margin: 0;
+}
+
+.mod_qltodo.toggle-btn {
+    margin: 0;
     border: none;
     background: #1f6feb;
     color: white;
@@ -106,6 +121,15 @@
     font-size: 16px;
     cursor: pointer;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* small, square: as wide as the open button is high (line-height 1.5 + 2 x 3px padding) */
+.mod_qltodo.toggle-btn.create-btn {
+    background: #198754;
+    min-width: calc(1.5em + 6px);
+    padding: 3px 0;
+    line-height: 1.5;
+    font-weight: bold;
 }
 
 .mod_qltodo.toggle-btn:hover {
@@ -157,10 +181,13 @@
     }
 
     .mod_qltodo.toggle-btn {
-        bottom: 0;
-        left: 0;
         font-size: 15px;
         padding: 2px;
+    }
+
+    .mod_qltodo.toggle-btn.create-btn {
+        min-width: calc(1.5em + 4px);
+        padding: 2px 0;
     }
 
     .mod_qltodo.page-content {

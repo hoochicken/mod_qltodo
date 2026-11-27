@@ -72,7 +72,7 @@ class QltodoHelper
 
     public function createEntry(TodoItem $entry): int
     {
-        return $this->qltodoRepository->create($entry->title, $entry->description, $entry->page_url, $entry->menu_item_title, $entry->menu_item_id);
+        return $this->qltodoRepository->create($entry->title, $entry->description, $entry->page_url, $entry->menu_item_title, $entry->menu_item_id, $entry->severity->level ?? 1);
     }
 
     public function updateEntry(TodoItem $entry): int
@@ -85,8 +85,8 @@ class QltodoHelper
     {
         $item = new TodoItem();
         $item->id = $input->getInt(QltodoForm::PARAM_TODO_ID, 0);
-        $item->title = $input->getString('title');
-        $item->description = $input->getString('description');
+        $item->title = (string) $input->getString('title', '');
+        $item->description = (string) $input->getString('description', '');
         $item->severity = new SeverityItem($input->getInt('severity'));
         $item->page_url = $input->getString('page_url', UrlWizard::getPageUrlCleanedUp());
         $item->menu_item_title = $input->getString('page_url', UrlWizard::getMenuTitle());
