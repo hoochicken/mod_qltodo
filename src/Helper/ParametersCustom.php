@@ -23,6 +23,28 @@ class ParametersCustom extends ParametersBasic implements ParametersBasicInterfa
 
     public const DEFAULT_ITEM_BORDER_WIDTH = 0;
     public const DEFAULT_ITEM_BORDER_COLOR = '#fff';
+    public const STABILITY_PHP = 'php';
+    public const STABILITY_AJAX = 'ajax';
+    public const DEFAULT_ALLOWED_GROUPS = [8]; // Super Users
+
+    public function getStability(): string
+    {
+        return static::STABILITY_AJAX === $this->params->get('stability', static::STABILITY_PHP)
+            ? static::STABILITY_AJAX
+            : static::STABILITY_PHP;
+    }
+
+    public function isAjax(): bool
+    {
+        return static::STABILITY_AJAX === $this->getStability();
+    }
+
+    public function getAllowedGroups(): array
+    {
+        $groups = $this->params->get('allowed_groups', static::DEFAULT_ALLOWED_GROUPS);
+        $groups = array_filter(array_map('intval', (array) $groups));
+        return !empty($groups) ? array_values($groups) : static::DEFAULT_ALLOWED_GROUPS;
+    }
 
     public function getItemBorderWidth(): int
     {

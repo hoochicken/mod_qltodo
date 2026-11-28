@@ -166,6 +166,21 @@
     z-index: 900;
 }
 
+.mod_qltodo.sidebar.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.mod_qltodo.sidebar > form {
+    margin: 0;
+}
+
+/* the overlay is a link (closes the drawer without JavaScript) */
+a.mod_qltodo.overlay {
+    display: block;
+    cursor: default;
+}
+
 .mod_qltodo.overlay.show {
     opacity: 1;
     pointer-events: auto;

@@ -9,15 +9,11 @@
 use Hoochicken\Module\Qltodo\Site\Helper\DisplayData;
 use Hoochicken\Module\Qltodo\Site\Helper\QltodoForm;
 use Hoochicken\Module\Qltodo\Site\Helper\UrlWizard;
-use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 
 defined('_JEXEC') or die;
-
-$wa = Factory::getApplication()->getDocument()->getWebAssetManager();
-$wa->useScript('mod_qltodo');
-$wa->useStyle('mod_qltodo');
 
 /** @var ?DisplayData $displayData */
 $params = $displayData->getParams();
@@ -27,10 +23,23 @@ $cssClassShowPanel = $displayData->isSidebarVisible() || $displayData->isDisplay
 $cssClassShowButton = $displayData->isSidebarVisible() || $displayData->isDisplayTypeForm() ? 'hide' : '';
 $cssClassShowOverlay = $cssClassShowPanel ? 'show' : '';
 $counterEntries = count($displayData->getQltodoEntries());
+$pageUrl = htmlspecialchars(UrlWizard::getPageUrlCleanedUp(), ENT_QUOTES, 'UTF-8');
+// stability "ajax": script.js reads its configuration from these attributes; "php": no JavaScript at all
+$ajaxAttributes = $params->isAjax()
+    ? sprintf(
+        ' data-qltodo-ajax-url="%s" data-qltodo-module="%d" data-qltodo-itemid="%d"',
+        htmlspecialchars(Uri::base() . 'index.php?option=com_ajax&module=qltodo&method=task&format=json&ignoreMessages=0', ENT_QUOTES, 'UTF-8'),
+        (int) ($params->getModule()->id ?? 0),
+        (int) UrlWizard::getMenuItemId()
+    )
+    : '';
 ?>
 <div class="mod_qltodo toggle-bar <?= $cssClassShowButton ?>" id="qltodoToggleBar">
-    <button type="button" class="btn btn-primary mod_qltodo toggle-btn" id="qltodoOpenSidebarBtn">☰ <?= Text::_('MOD_QLTODO_GUI_OPEN') ?> (<?= $counterEntries ?>)</button>
-    <form method="post" action="<?= UrlWizard::getPageUrlCleanedUp() ?>">
+    <form method="post" action="<?= $pageUrl ?>">
+        <button type="submit" name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_SIDEBAR_OPEN ?>"
+                class="btn btn-primary mod_qltodo toggle-btn" id="qltodoOpenSidebarBtn">☰ <?= Text::_('MOD_QLTODO_GUI_OPEN') ?> (<?= $counterEntries ?>)</button>
+    </form>
+    <form method="post" action="<?= $pageUrl ?>">
         <button type="submit" name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_CREATE ?>"
                 class="btn btn-success mod_qltodo toggle-btn create-btn" id="qltodoCreateSidebarBtn"
                 title="<?= Text::_('MOD_QLTODO_BUTTON_CREATE') ?>" aria-label="<?= Text::_('MOD_QLTODO_BUTTON_CREATE') ?>">+</button>
@@ -38,19 +47,22 @@ $counterEntries = count($displayData->getQltodoEntries());
     </form>
 </div>
 
-<aside class="mod_qltodo sidebar bg-body shadow <?= $cssClassShowPanel ?>" id="qltodosidebar"
+<aside class="mod_qltodo sidebar bg-body shadow <?= $cssClassShowPanel ?>" id="qltodosidebar"<?= $ajaxAttributes ?>
        style="--qltodo-item-border-width: <?= $params->getItemBorderWidth() ?>px; --qltodo-item-border-color: <?= $params->getItemBorderColor() ?>;">
-    <button type="button" class="btn btn-danger btn-sm mod_qltodo close-btn float-left float-start" id="qltodocloseSidebarBtn"><?= Text::_('MOD_QLTODO_GUI_CLOSE') ?></button>
+    <form method="post" action="<?= $pageUrl ?>" class="float-left float-start">
+        <button type="submit" name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_SIDEBAR_CLOSE ?>" formnovalidate
+                class="btn btn-danger btn-sm mod_qltodo close-btn" id="qltodocloseSidebarBtn"><?= Text::_('MOD_QLTODO_GUI_CLOSE') ?></button>
+    </form>
 
     <?php if ($displayData->isDisplayTypeList()) : ?>
-    <form method="post" action="<?= UrlWizard::getPageUrlCleanedUp() ?>" class="float-left float-start">
+    <form method="post" action="<?= $pageUrl ?>" class="float-left float-start">
         <button type="submit" name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_FILTER_ALL ?>"
                 class="float-right float-end btn btn-sm btn-ternary btn-outline-secondary ms-1"><?= Text::_('MOD_QLTODO_BUTTON_FILTER_ALL') ?></button>
         <button type="submit" name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_FILTER_CURRENT ?>"
                 class="float-right float-end btn btn-sm btn-ternary btn-outline-secondary ms-1"><?= Text::_('MOD_QLTODO_BUTTON_FILTER_CURRENT') ?></button>
         <?= HTMLHelper::_('form.token') ?>
     </form>
-    <form method="post" class="float-right float-end form-validate">
+    <form method="post" action="<?= $pageUrl ?>" class="float-right float-end form-validate">
         <button type="submit" name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_CREATE ?>"
                 class="float-right float-end btn btn-sm btn-success"><?= Text::_('MOD_QLTODO_BUTTON_CREATE') ?></button>
         <?= HTMLHelper::_('form.token') ?>
@@ -75,4 +87,5 @@ $counterEntries = count($displayData->getQltodoEntries());
     </<?= $params->getModuleTag() ?>>
 </aside>
 
-<div class="mod_qltodo overlay <?= $cssClassShowOverlay ?>" id="qltodooverlay"></div>
+<a class="mod_qltodo overlay <?= $cssClassShowOverlay ?>" id="qltodooverlay" tabindex="-1" aria-hidden="true"
+   href="<?= htmlspecialchars(UrlWizard::getSidebarCloseUrl(), ENT_QUOTES, 'UTF-8') ?>"></a>

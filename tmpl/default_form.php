@@ -79,6 +79,7 @@ $levels = SeverityItem::getLevels();
 </form>
 
 <form method="post" class="form-validate float-right float-end clear-both mt-5">
+    <input type="hidden" name="<?= QltodoForm::PARAM_TODO_ID ?>" value="<?= (int)$entry->id ?>"/>
     <button type="submit" onclick="return confirm('<?= Text::_('MOD_QLTODO_MSG_DELETION_CONFIRM', true) ?>');"
             name="<?= QltodoForm::PARAM_TODO_TASK ?>" value="<?= QltodoForm::TASK_DELETE ?>"
             class="btn btn-secondary"><?= Text::_('MOD_QLTODO_BUTTON_DELETE') ?></button>

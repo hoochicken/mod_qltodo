@@ -11,7 +11,11 @@ namespace Hoochicken\Module\Qltodo\Site\Helper;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\ModuleHelper;
+use Joomla\CMS\Language\Text;
 use Joomla\Input\Input;
+use Joomla\Registry\Registry;
+use RuntimeException;
 
 class QltodoHelper
 {
@@ -24,6 +28,43 @@ class QltodoHelper
         $this->qltodoRepository = $config[QltodoRepository::class] ?? null;
         $this->sessionHelper = $config[SessionHelper::class] ?? null;
     }
+    /**
+     * Ajax endpoint (stability "ajax"): index.php?option=com_ajax&module=qltodo&method=task&format=json
+     * with qltodo_module=<module id>, Itemid, qltodo_page=<page url> and the usual qltodotask/qltodoid/form fields.
+     * Renders the module through its normal dispatcher and returns the HTML; the JS swaps the drawer content.
+     */
+    public function taskAjax(): string
+    {
+        $app = Factory::getApplication();
+        $input = $app->getInput();
+        // getModuleById() only finds modules that are published and accessible for this user and Itemid
+        $module = ModuleHelper::getModuleById((string) $input->getInt(QltodoForm::PARAM_MODULE_ID, 0));
+        if (empty($module->id) || 'mod_qltodo' !== $module->module) {
+            throw new RuntimeException(Text::_('JERROR_PAGE_NOT_FOUND'), 404);
+        }
+        $params = new ParametersCustom(new Registry($module->params), $module);
+        if (!$params->isAjax()) {
+            throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        if (!static::isUserAllowed($params->getAllowedGroups())) {
+            throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+        return ModuleHelper::renderModule($module);
+    }
+
+    /** @param int[] $allowedGroups */
+    public static function isUserAllowed(array $allowedGroups): bool
+    {
+        $user = Factory::getApplication()->getIdentity();
+        if (null === $user) {
+            return false;
+        }
+        if ($user->authorise('core.admin')) {
+            return true;
+        }
+        return [] !== array_intersect($allowedGroups, $user->getAuthorisedGroups());
+    }
+
     public function informPanelClosedAjax()
     {
         (new SessionHelper(Factory::getApplication()->getSession()))->setSidebarVisible(false);

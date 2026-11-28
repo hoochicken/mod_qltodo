@@ -3,6 +3,25 @@
 All notable changes to mod_qltodo. Versions follow [semver](https://semver.org/);
 the version lives in `mod_qltodo.xml`, `_jupdate/mod_qltodo.xml` and `media/joomla.asset.json`.
 
+## [2.3.0] - 2026-11-28
+
+### Added
+- Parameter **Stability**: "Secure, use PHP only" (default) works without any JavaScript – open/close the
+  drawer, click outside, all actions are normal requests with page reload, `script.js` is not loaded.
+  "Fast and breakable, JavaScript and PHP": open/close without request, create/edit form, save,
+  save & close, delete and filter via ajax (`com_ajax`, `QltodoHelper::taskAjax()`); the HTML comes from
+  the same PHP layouts. If an ajax request fails, the module falls back to the normal request.
+- Parameter **Allowed user groups** (default Super Users): only these see and use the module, also via ajax.
+- Form token check for save, save & close and delete (the delete link carries the token).
+
+### Changed
+- **Visitors outside the allowed groups no longer see the module** (before: everybody who could see the
+  module could create, edit and delete todos). Log in on the frontend or adjust the parameter.
+- Open and close buttons are form buttons, the overlay is a link (work without JavaScript).
+
+### Fixed
+- Delete in the edit form only worked with the todo id in the page url (hidden field added).
+
 ## [2.2.2] - 2026-11-27
 
 ### Fixed

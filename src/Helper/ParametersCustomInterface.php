@@ -13,4 +13,11 @@ interface ParametersCustomInterface
     public function getItemBorderWidth(): int;
 
     public function getItemBorderColor(): string;
+
+    public function getStability(): string;
+
+    public function isAjax(): bool;
+
+    /** @return int[] */
+    public function getAllowedGroups(): array;
 }

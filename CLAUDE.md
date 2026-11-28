@@ -10,7 +10,15 @@ page URL / menu item it was created on, a severity and a workflow state.
 - `src/Dispatcher/Dispatcher.php`: handles the tasks *and* renders. Tasks come as GET/POST params
   `qltodotask` / `qltodoid` (constants in `src/Helper/QltodoForm.php`):
   `todo.create`, `todo.edit`, `todo.save`, `todo.save.close`, `todo.close`, `todo.delete`,
-  `todo.filter.current`, `todo.filter.all`.
+  `todo.filter.current`, `todo.filter.all`, `todo.sidebar.open`, `todo.sidebar.close`.
+  Write tasks (`save`, `save.close`, `delete`) need the form token (POST, or GET for the delete link).
+  Access: param `allowed_groups` (default Super Users; `core.admin` always) – otherwise nothing is rendered.
+- Param `stability`: `php` (default) = no JavaScript at all, every click is a form post/link with reload
+  (overlay is a link, too); `ajax` = `media/js/script.js` takes over all forms/links of the module and
+  sends them to `QltodoHelper::taskAjax()` (com_ajax, `method=task`, `qltodo_module`, `Itemid`,
+  `qltodo_page`), which renders the module through the normal dispatcher + layouts; the JS swaps the
+  drawer HTML and falls back to a normal submit on any error. `UrlWizard::setContext()` replaces the
+  com_ajax request url by the real page. Keep every feature working in both modes.
 - `src/Helper/QltodoRepository.php`: table `#__qltodo` (created on first use in one `CREATE TABLE`;
   `migrateTableQltodo()` brings older tables to the current column types/indexes on every request,
   driven by `COLUMN_TYPES` / `INDEXES` – extend those when changing the schema), built on
@@ -32,9 +40,6 @@ page URL / menu item it was created on, a severity and a workflow state.
 
 ## Known issues
 
-- **No access control**: the module itself checks no permissions and the `form.token` rendered in the
-  layouts is never verified (`Session::checkToken()` is missing); delete works via GET. Anybody who
-  can see the module can create/edit/delete todos – restrict the module access and add checks.
 - `vendor/` is not listed in the manifest `<files>`, so an installed zip lacks `hoochicken/dbtable`
   and the module fatals. Ship vendor or drop the dependency (Joomla's `DatabaseInterface` would do).
 - `services` is listed twice in `<files>`; `_jupdate` targets Joomla `4.*`; no tests yet.
@@ -42,6 +47,8 @@ page URL / menu item it was created on, a severity and a workflow state.
 - Local site only: the MariaDB data dir is a Windows bind mount (`lower_case_table_names=2`), where
   InnoDB copy-`ALTER`s fail ("Cannot rename … .ibd"). The migration catches that; test schema changes
   against a throwaway `mariadb` container on the `lily2` network instead.
+- Assets are registered in `Dispatcher::loadWebAssets()` (not in the layouts: ajax renders without an
+  HTML document) with the file mtime as version.
 - `QltodoHelper::getTodoItemFromInput()` reads `menu_item_title` / `menu_item_id` from the `page_url`
   param (copy-paste); harmless only because that form field is `disabled` and never submitted.
 
