@@ -3,6 +3,13 @@
 All notable changes to mod_qltodo. Versions follow [semver](https://semver.org/);
 the version lives in `mod_qltodo.xml`, `_jupdate/mod_qltodo.xml` and `media/joomla.asset.json`.
 
+## [2.4.2] - 2026-11-28
+
+### Fixed
+- Update server (`_jupdate/mod_qltodo.xml`) targeted Joomla `4.*` only, so Joomla 5/6 sites were never
+  offered an update; target platform is now `(5|6)\..*`.
+- Script asset in `media/joomla.asset.json` still carried version `1.0.0`; it now follows the module version.
+
 ## [2.4.1] - 2026-11-28
 
 ### Fixed

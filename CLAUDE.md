@@ -48,7 +48,7 @@ page URL / menu item it was created on, a severity and a workflow state.
   `vendor/autoload.php`, `vendor/composer` and each package's `src/` (both `dbtable` and `datagrid` –
   `tmpl/default_list.php` uses `Hoochicken\Datagrid\Datagrid`). New package → add its `src/` to the
   manifest. Rebuild vendor outside the site and swap it in (skill `joomla-manifest-clean`).
-- `_jupdate` targets Joomla `4.*`; no tests yet.
+- `_jupdate` targets Joomla 5 and 6 (`(5|6)\..*`); no tests yet.
 - Local site only: the MariaDB data dir is a Windows bind mount (`lower_case_table_names=2`), where
   InnoDB copy-`ALTER`s fail ("Cannot rename … .ibd"). The migration catches that; test schema changes
   against a throwaway `mariadb` container on the `lily2` network instead.
