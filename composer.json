@@ -2,10 +2,5 @@
     "require": {
         "hoochicken/dbtable": "^1.0",
         "hoochicken/datagrid": "^1.0"
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "Hoochicken\\Datagrid\\": "_lab/hoochicken/dbtable/src"
-        }
     }
 }

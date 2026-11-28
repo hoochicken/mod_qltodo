@@ -3,6 +3,16 @@
 All notable changes to mod_qltodo. Versions follow [semver](https://semver.org/);
 the version lives in `mod_qltodo.xml`, `_jupdate/mod_qltodo.xml` and `media/joomla.asset.json`.
 
+## [2.4.1] - 2026-11-28
+
+### Fixed
+- An installed zip lacked `vendor/` (`hoochicken/dbtable`, `hoochicken/datagrid`), so the module stopped
+  with a fatal error. The manifest now lists the runtime parts only: `vendor/autoload.php`,
+  `vendor/composer/` and the `src/` folders of both packages (no README, samples, composer files).
+- `vendor/` is built without dev dependencies (`composer install --no-dev`); `autoload-dev` pointing at
+  the missing `_lab/` folder removed from `composer.json`.
+- `services` was listed twice in the manifest.
+
 ## [2.4.0] - 2026-11-28
 
 ### Added

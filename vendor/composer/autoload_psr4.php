@@ -7,5 +7,5 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'Hoochicken\\Dbtable\\' => array($vendorDir . '/hoochicken/dbtable/src'),
-    'Hoochicken\\Datagrid\\' => array($baseDir . '/_lab/hoochicken/dbtable/src', $vendorDir . '/hoochicken/datagrid/src'),
+    'Hoochicken\\Datagrid\\' => array($vendorDir . '/hoochicken/datagrid/src'),
 );

@@ -21,13 +21,14 @@ class ComposerStaticInit91c0a386fc0c6b3dcd5e62f2fc8a36d3
         ),
         'Hoochicken\\Datagrid\\' =>
         array (
-            0 => __DIR__ . '/../..' . '/_lab/hoochicken/dbtable/src',
-            1 => __DIR__ . '/..' . '/hoochicken/datagrid/src',
+            0 => __DIR__ . '/..' . '/hoochicken/datagrid/src',
         ),
     );
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+        'Hoochicken\\Datagrid\\Datagrid' => __DIR__ . '/..' . '/hoochicken/datagrid/src/Datagrid.php',
+        'Hoochicken\\Dbtable\\Database' => __DIR__ . '/..' . '/hoochicken/dbtable/src/Database.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

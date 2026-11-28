@@ -7,4 +7,6 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
+    'Hoochicken\\Datagrid\\Datagrid' => $vendorDir . '/hoochicken/datagrid/src/Datagrid.php',
+    'Hoochicken\\Dbtable\\Database' => $vendorDir . '/hoochicken/dbtable/src/Database.php',
 );

@@ -44,10 +44,11 @@ page URL / menu item it was created on, a severity and a workflow state.
 
 ## Known issues
 
-- `vendor/` is not listed in the manifest `<files>`, so an installed zip lacks `hoochicken/dbtable`
-  and the module fatals. Ship vendor or drop the dependency (Joomla's `DatabaseInterface` would do).
-- `services` is listed twice in `<files>`; `_jupdate` targets Joomla `4.*`; no tests yet.
-- `composer.json` has an `autoload-dev` pointing at a non-existent `_lab/` folder.
+- `vendor/` is committed and built with `composer install --no-dev`; the manifest lists only
+  `vendor/autoload.php`, `vendor/composer` and each package's `src/` (both `dbtable` and `datagrid` –
+  `tmpl/default_list.php` uses `Hoochicken\Datagrid\Datagrid`). New package → add its `src/` to the
+  manifest. Rebuild vendor outside the site and swap it in (skill `joomla-manifest-clean`).
+- `_jupdate` targets Joomla `4.*`; no tests yet.
 - Local site only: the MariaDB data dir is a Windows bind mount (`lower_case_table_names=2`), where
   InnoDB copy-`ALTER`s fail ("Cannot rename … .ibd"). The migration catches that; test schema changes
   against a throwaway `mariadb` container on the `lily2` network instead.

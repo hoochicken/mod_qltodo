@@ -87,6 +87,6 @@
             "install-path": "../hoochicken/dbtable"
         }
     ],
-    "dev": true,
+    "dev": false,
     "dev-package-names": []
 }

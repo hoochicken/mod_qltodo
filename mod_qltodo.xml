@@ -7,7 +7,7 @@
     <authorUrl>https://ql.de</authorUrl>
     <copyright>Copyright (C) 2026 Mareike Riegel. All rights reserved.</copyright>
     <license>GNU General Public License version 2 or later;</license>
-    <version>2.4.0</version>
+    <version>2.4.1</version>
     <description><![CDATA[MOD_QLTODO_XML_DESCRIPTION]]></description>
     <namespace path="src">Hoochicken\Module\Qltodo</namespace>
     <updateservers>
@@ -16,9 +16,12 @@
     <files>
         <folder module="mod_qltodo">services</folder>
         <folder>language</folder>
-        <folder>services</folder>
         <folder>src</folder>
         <folder>tmpl</folder>
+        <file>vendor/autoload.php</file>
+        <folder>vendor/composer</folder>
+        <folder>vendor/hoochicken/dbtable/src</folder>
+        <folder>vendor/hoochicken/datagrid/src</folder>
         <file>mod_qltodo.xml</file>
     </files>
     
