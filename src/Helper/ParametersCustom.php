@@ -26,6 +26,14 @@ class ParametersCustom extends ParametersBasic implements ParametersBasicInterfa
     public const STABILITY_PHP = 'php';
     public const STABILITY_AJAX = 'ajax';
     public const DEFAULT_ALLOWED_GROUPS = [8]; // Super Users
+    public const DISPLAY_ALWAYS = 'always';
+    public const DISPLAY_ADMIN = 'admin';
+
+    /** "always": everybody sees and uses the module; "admin" (default): only users of the allowed groups */
+    public function isDisplayAlways(): bool
+    {
+        return static::DISPLAY_ALWAYS === $this->params->get('display', static::DISPLAY_ADMIN);
+    }
 
     public function getStability(): string
     {

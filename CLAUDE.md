@@ -12,7 +12,11 @@ page URL / menu item it was created on, a severity and a workflow state.
   `todo.create`, `todo.edit`, `todo.save`, `todo.save.close`, `todo.close`, `todo.delete`,
   `todo.filter.current`, `todo.filter.all`, `todo.sidebar.open`, `todo.sidebar.close`.
   Write tasks (`save`, `save.close`, `delete`) need the form token (POST, or GET for the delete link).
-  Access: param `allowed_groups` (default Super Users; `core.admin` always) – otherwise nothing is rendered.
+  Access: param `display` = `always` (everybody) or `admin` (default): only users of `allowed_groups`
+  (default Super Users; `core.admin` always), logged in on the frontend **or in the backend**
+  (`QltodoHelper::getBackendUser()`: the backend session cookie also reaches the frontend, path `/`;
+  any 32-hex cookie whose value is a valid, not expired `client_id=1` row in `#__session` counts –
+  the cookie name is deliberately not computed). Otherwise nothing is rendered, ajax answers 403.
 - Param `stability`: `php` (default) = no JavaScript at all, every click is a form post/link with reload
   (overlay is a link, too); `ajax` = `media/js/script.js` takes over all forms/links of the module and
   sends them to `QltodoHelper::taskAjax()` (com_ajax, `method=task`, `qltodo_module`, `Itemid`,

@@ -7,7 +7,7 @@
     <authorUrl>https://ql.de</authorUrl>
     <copyright>Copyright (C) 2026 Mareike Riegel. All rights reserved.</copyright>
     <license>GNU General Public License version 2 or later;</license>
-    <version>2.3.0</version>
+    <version>2.4.0</version>
     <description><![CDATA[MOD_QLTODO_XML_DESCRIPTION]]></description>
     <namespace path="src">Hoochicken\Module\Qltodo</namespace>
     <updateservers>
@@ -43,9 +43,14 @@
                     <option value="php">MOD_QLTODO_FIELD_STABILITY_PHP</option>
                     <option value="ajax">MOD_QLTODO_FIELD_STABILITY_AJAX</option>
                 </field>
+                <field name="display" type="list" label="MOD_QLTODO_FIELD_DISPLAY_LABEL"
+                       description="MOD_QLTODO_FIELD_DISPLAY_DESC" default="admin" class="form-select">
+                    <option value="always">MOD_QLTODO_FIELD_DISPLAY_ALWAYS</option>
+                    <option value="admin">MOD_QLTODO_FIELD_DISPLAY_ADMIN</option>
+                </field>
                 <field name="allowed_groups" type="usergrouplist" label="MOD_QLTODO_FIELD_ALLOWED_GROUPS_LABEL"
                        description="MOD_QLTODO_FIELD_ALLOWED_GROUPS_DESC" multiple="true" layout="joomla.form.field.list-fancy-select"
-                       default="8"/>
+                       default="8" showon="display:admin"/>
                 <field name="moduleclass_sfx" type="text" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" description="COM_MODULES_FIELD_MODULECLASS_SFX_DESC" />
                 <field name="layout" type="modulelayout" label="JFIELD_ALT_LAYOUT_LABEL" class="form-select" validate="moduleLayout"
                        default="default"/>

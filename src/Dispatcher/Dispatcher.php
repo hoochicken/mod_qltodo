@@ -47,7 +47,7 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
             $isAjaxRequest = static::isAjaxRequest();
 
             $params = new ParametersCustom(new Registry($this->module->params ?? ''), $this->module);
-            if (!QltodoHelper::isUserAllowed($params->getAllowedGroups())) {
+            if (!QltodoHelper::isDisplayAllowed($params)) {
                 return;
             }
 

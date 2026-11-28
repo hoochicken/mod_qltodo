@@ -11,6 +11,10 @@ namespace Hoochicken\Module\Qltodo\Site\Helper;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\User\User;
+use Joomla\CMS\User\UserFactoryInterface;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use Joomla\CMS\Helper\ModuleHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\Input\Input;
@@ -46,20 +50,70 @@ class QltodoHelper
         if (!$params->isAjax()) {
             throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
-        if (!static::isUserAllowed($params->getAllowedGroups())) {
+        if (!static::isDisplayAllowed($params)) {
             throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
         return ModuleHelper::renderModule($module);
     }
 
-    /** @param int[] $allowedGroups */
-    public static function isUserAllowed(array $allowedGroups): bool
+    /**
+     * Display "always": everybody. Display "admin": a user of the allowed groups is logged in, either on the
+     * frontend or in the backend (the backend session cookie is sent to the frontend as well, cookie path "/").
+     */
+    public static function isDisplayAllowed(ParametersCustomInterface $params): bool
     {
-        $user = Factory::getApplication()->getIdentity();
+        if ($params->isDisplayAlways()) {
+            return true;
+        }
+        $groups = $params->getAllowedGroups();
+        return static::isUserAllowed(Factory::getApplication()->getIdentity(), $groups)
+            || static::isUserAllowed(static::getBackendUser(), $groups);
+    }
+
+    /** user of a valid, not expired backend session of this browser, or null */
+    public static function getBackendUser(): ?User
+    {
+        $app = Factory::getApplication();
+        // Joomla's session cookies: name = 32 hex chars, value = session id. Which one is the backend's is
+        // not computed here (the name depends on Joomla internals); a cookie only counts if its value is a
+        // valid backend session in #__session – which only the browser holding that cookie knows.
+        $sessionIds = [];
+        foreach ((array) $app->getInput()->cookie->getArray() as $name => $value) {
+            if (preg_match('/^[0-9a-f]{32}$/', (string) $name) && is_string($value) && preg_match('/^[A-Za-z0-9,-]{16,256}$/', $value)) {
+                $sessionIds[] = $value;
+            }
+        }
+        $sessionIds = array_slice(array_unique($sessionIds), 0, 10);
+        if ([] === $sessionIds) {
+            return null;
+        }
+        $since = time() - max(1, (int) $app->get('lifetime', 15)) * 60;
+
+        /** @var DatabaseInterface $db */
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->createQuery()
+            ->select($db->quoteName('userid'))
+            ->from($db->quoteName('#__session'))
+            ->whereIn($db->quoteName('session_id'), $sessionIds, ParameterType::STRING)
+            ->where($db->quoteName('client_id') . ' = 1')
+            ->where($db->quoteName('guest') . ' = 0')
+            ->where($db->quoteName('time') . ' >= :since')
+            ->bind(':since', $since, ParameterType::INTEGER);
+        $userId = (int) $db->setQuery($query, 0, 1)->loadResult();
+        if (0 >= $userId) {
+            return null;
+        }
+        $user = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($userId);
+        return !empty($user->id) && empty($user->block) ? $user : null;
+    }
+
+    /** @param int[] $allowedGroups */
+    public static function isUserAllowed(?User $user, array $allowedGroups): bool
+    {
         if (null === $user) {
             return false;
         }
-        if ($user->authorise('core.admin')) {
+        if (!empty($user->id) && $user->authorise('core.admin')) {
             return true;
         }
         return [] !== array_intersect($allowedGroups, $user->getAuthorisedGroups());

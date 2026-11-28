@@ -18,6 +18,8 @@ interface ParametersCustomInterface
 
     public function isAjax(): bool;
 
+    public function isDisplayAlways(): bool;
+
     /** @return int[] */
     public function getAllowedGroups(): array;
 }

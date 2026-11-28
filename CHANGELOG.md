@@ -3,6 +3,15 @@
 All notable changes to mod_qltodo. Versions follow [semver](https://semver.org/);
 the version lives in `mod_qltodo.xml`, `_jupdate/mod_qltodo.xml` and `media/joomla.asset.json`.
 
+## [2.4.0] - 2026-11-28
+
+### Added
+- Parameter **Display**: "Always" (every visitor sees and uses the module, user groups ignored) or
+  "Only when admin logged in" (default).
+- "Admin logged in" now also means **logged in to the backend in the same browser**: the backend
+  session cookie is checked against `#__session` (valid, not expired, user of the allowed groups), so no
+  separate frontend login is needed.
+
 ## [2.3.0] - 2026-11-28
 
 ### Added
