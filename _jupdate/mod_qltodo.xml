@@ -3,7 +3,7 @@
 		<name>qltodo</name>
 		<client>site</client>
 		<type>module</type>
-		<element>qltodo</element>
+		<element>mod_qltodo</element>
 		<version>2.4.2</version>
 		<description>qltodo displays contents of a database table</description>
 		<infourl title="ql.de - Blackforest Software">https://ql.de</infourl>
